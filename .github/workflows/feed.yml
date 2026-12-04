@@ -16,12 +16,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - uses: actions/checkout@v5
       - name: Build feed
-        run: python build_feed.py docs/feed.xml
+        run: python3 build_feed.py docs/feed.xml
       - name: Commit if changed
         run: |
           git config user.name "feed-bot"
