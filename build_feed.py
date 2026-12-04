@@ -43,6 +43,32 @@ def section(url):
     return " / ".join(p for p in parts[:2] if p)
 
 
+# Only horse racing; no other sports, bookmaker offers or generic tip lists.
+ALLOW_PREFIXES = (
+    "news/",
+    "bloodstock/",
+    "horse-racing-tips/premium-tips/",
+    "horse-racing-tips/free-tips/",
+    "horse-racing-tips/play-of-the-day/",
+)
+BLOCK_PREFIXES = (
+    "news/betting-offers/",
+    "news/industry/betting-industry/",
+)
+BLOCK_TITLE_WORDS = (
+    "free bet", "betting offer", "bookmaker promotion", "sign-up offer",
+    "bet builder", "football", "premier league",
+)
+
+
+def wanted(link, title):
+    path = link.split("racingpost.com/", 1)[-1]
+    if not path.startswith(ALLOW_PREFIXES) or path.startswith(BLOCK_PREFIXES):
+        return False
+    t = title.lower()
+    return not any(w in t for w in BLOCK_TITLE_WORDS)
+
+
 def main():
     root = ET.fromstring(fetch(SITEMAP))
     items = []
@@ -51,7 +77,7 @@ def main():
         title = (u.findtext("news:news/news:title", "", NS) or "").strip()
         date = u.findtext("news:news/news:publication_date", "", NS) or ""
         img = (u.findtext("image:image/image:loc", "", NS) or "").strip()
-        if not link:
+        if not link or not wanted(link, title):
             continue
         items.append((parse_date(date), title or link, link, img))
 
